@@ -11,7 +11,7 @@
     "push:version": "git push --follow-tags"
   },
   "devDependencies": {
-    "turbo": "^2.11.9"
+    "turbo": "^2.11.10"
   },
   "engines": {
     "node": ">=24"
