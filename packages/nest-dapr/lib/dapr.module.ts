@@ -173,7 +173,7 @@ export class DaprModule {
     return {
       global: true,
       module: DaprModule,
-      imports: [...(options.imports || []), DiscoveryModule],
+      imports: [...(options.imports || []), DiscoveryModule, ClsModule],
       providers: [
         ...this.createAsyncProviders(options),
         {
