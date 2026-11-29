@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ClsModule } from 'nestjs-cls';
 import { DaprClient, DaprServer } from '@dapr/dapr';
-import { DaprModule } from '../lib';
+import { DaprContextService, DaprModule } from '../lib';
 import { DAPR_MODULE_OPTIONS_TOKEN, DaprModuleOptions } from '../lib/dapr.module';
 import { TestSyncModule } from './module/test-sync.module';
 import { TestAsyncModule, TestAsyncUseClassModule } from './module/test-async.module';
@@ -116,6 +116,21 @@ describe('DaprModule', () => {
         actorScanInterval: '1m',
       });
       expect(options.workflowOptions).toEqual({ enabled: true });
+    });
+
+    // Regression for #40: registerAsync() didn't import ClsModule (register() did), so a
+    // non-global ClsModule.forRoot() left DaprContextService unable to resolve ClsService.
+    it('resolves ClsService when ClsModule.forRoot() is not global and not passed in imports', async () => {
+      testingModule = await Test.createTestingModule({
+        imports: [
+          ClsModule.forRoot({}),
+          DaprModule.registerAsync({
+            useFactory: (): DaprModuleOptions => ({}),
+          }),
+        ],
+      }).compile();
+
+      expect(testingModule.get(DaprContextService)).toBeInstanceOf(DaprContextService);
     });
 
     it('compiles a Nest module using useClass and resolves providers', async () => {
