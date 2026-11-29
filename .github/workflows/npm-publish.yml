@@ -15,6 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # npm publishes whatever version package.json says, regardless of the tag name.
+      # Fail fast if they disagree (e.g. v1.7.0 was tagged while package.json was 0.11.6).
+      - name: Verify tag matches package version
+        run: |
+          version=$(node -p "require('./packages/nest-dapr/package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match packages/nest-dapr/package.json version $version"
+            exit 1
+          fi
+
       # Installs the pnpm version pinned in package.json "packageManager"
       - uses: pnpm/action-setup@v6
 
